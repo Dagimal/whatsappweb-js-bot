@@ -1,0 +1,35 @@
+version: '3.8'
+services:
+  whatsapp:
+    build:
+      context: .
+      target: whatsapp-web-js
+      args:
+        HTTP_PROXY: 
+        HTTPS_PROXY: 
+        NO_PROXY: localhost,127.0.0.1
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    container_name: whatsapp-webjs
+    shm_size: '1g'
+    volumes:
+      - ./app/:/usr/src/app/
+      - /usr/src/app/node_modules
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+  file-server:
+    build:
+      context: .
+      target: file-server
+      args:
+        HTTP_PROXY:
+        HTTPS_PROXY:
+        NO_PROXY: localhost,127.0.0.1
+    container_name: screenshot-service
+    volumes:
+      - ./scripts/:/app/
+    tty: true
+    stdin_open: true
+    restart: unless-stopped

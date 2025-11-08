@@ -1,0 +1,5 @@
+app/*
+!app/index.js
+!app/package.json
+!app/package-lock.json
+!Dockerfile
