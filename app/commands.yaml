@@ -1,0 +1,18 @@
+# commands.yaml
+# Format: command, serviceUrl (opsional), imageUrl (opsional), caption
+
+#- command: "!example"
+#  serviceUrl: "http://localhost:2222/run/screenshoot/kuma"
+#  imageUrl: "http://localhost:80/examples.png"
+#  caption: "😺 Cat"
+
+- command: "!dev"
+  imageUrl: "https://wwebjs.dev/images/logo.png"
+  caption: "dev testing"
+
+- command: "!cat"
+  imagePath: "./images/examples.png"
+  caption: "😺 Cat"
+
+- command: "!hello"
+  text: "Holla!"

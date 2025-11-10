@@ -5,7 +5,6 @@ from playwright.async_api import async_playwright
 
 app = Flask(__name__)
 
-# Event loop global yang berjalan di thread sendiri
 loop = asyncio.new_event_loop()
 
 def start_loop(loop):
@@ -14,7 +13,7 @@ def start_loop(loop):
 
 threading.Thread(target=start_loop, args=(loop,), daemon=True).start()
 
-# Inisialisasi Playwright dan browser global
+# Playwright Variables
 playwright = None
 browser = None
 page_grafana = None
@@ -25,28 +24,25 @@ async def init_browser():
     playwright = await async_playwright().start()
     browser = await playwright.chromium.launch(headless=True)
 
-    # Inisialisasi halaman Grafana dan login
+    # grafana
     page_grafana = await browser.new_page()
-    await page_grafana.goto('http://10.14.211.186:3000/', wait_until='networkidle')
+    await page_grafana.goto('http://localhost:3000/', wait_until='networkidle')
     await page_grafana.fill('input[name="user"]', 'admin')
-    await page_grafana.fill('input[name="password"]', 'Gr4f4n4@2025!')
+    await page_grafana.fill('input[name="password"]', 'insertPasswordHere')
     await page_grafana.click('button:has-text("Log in")')
     await page_grafana.wait_for_timeout(2000)
 
-    # Inisialisasi halaman Uptime Kuma dan login
-    page_kuma = await browser.new_page()
-    await page_kuma.goto('http://10.71.1.107:3001', wait_until='networkidle')
-    await page_kuma.fill('input[placeholder="Username"]', 'sysadmin')
-    await page_kuma.fill('input[placeholder="Password"]', 'Kuma@123')
+    # uptime kuma
+    page_grafana = await browser.new_page()
+    await page_kuma.goto('http://localhost:3001/', wait_until='networkidle')
+    await page_kuma.fill('input[name="user"]', 'admin')
+    await page_kuma.fill('input[name="password"]', 'insertPasswordHere')
     await page_kuma.click('button:has-text("Log in")')
-    await page_kuma.wait_for_timeout(3000)
-    await page_kuma.goto('http://10.71.1.107:3001/dashboard/', wait_until='domcontentloaded')
-    await page_kuma.wait_for_timeout(3500)
+    await page_kuma.wait_for_timeout(2000)
 
-# Kirim coroutine untuk di-run di event loop thread
 def run_coro_in_loop(coro):
     future = asyncio.run_coroutine_threadsafe(coro, loop)
-    return future.result()  # tunggu selesai dan return result atau raise error
+    return future.result()  
 
 async def screenshot_grafana_async():
     global page_grafana
@@ -59,13 +55,13 @@ async def screenshot_grafana_async():
 
 async def screenshot_kuma_async():
     global page_kuma
-    # Kalau perlu, refresh halaman sebelum screenshot
+    # refresh page before screenshot
     await page_kuma.reload(wait_until='domcontentloaded')
     await page_kuma.wait_for_timeout(2000)
     await asyncio.sleep(1)
     await page_kuma.screenshot(path='../uptime-kuma-dashboard.png')
 
-# Jalankan init_browser saat startup
+# run init_browser
 run_coro_in_loop(init_browser())
 
 @app.route('/run/screenshoot/grafana', methods=['GET'])

@@ -1,4 +1,3 @@
-version: '3.8'
 services:
   whatsapp:
     build:
@@ -15,21 +14,32 @@ services:
     shm_size: '1g'
     volumes:
       - ./app/:/usr/src/app/
+      - ./images/:/usr/src/app/images/
       - /usr/src/app/node_modules
     tty: true
     stdin_open: true
     restart: unless-stopped
-  file-server:
+  screenshot-service:
     build:
       context: .
-      target: file-server
+      target: screenshot-service
       args:
         HTTP_PROXY:
         HTTPS_PROXY:
         NO_PROXY: localhost,127.0.0.1
-    container_name: screenshot-service
+    container_name: python-screenshot-service
+    ports:
+      - "2222:2222"
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+  http-fileserver:
+    container_name: fileserver
+    image: nginx:alpine-slim
+    ports:
+      - "80:80"
     volumes:
-      - ./scripts/:/app/
+      - ./images/:/usr/share/nginx/html/
     tty: true
     stdin_open: true
     restart: unless-stopped

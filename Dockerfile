@@ -1,3 +1,4 @@
+# Whatsapp Web JS
 FROM node:20-slim AS whatsapp-web-js
 
 #proxy
@@ -23,6 +24,9 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /usr/src/app
+
+RUN mkdir images
+
 COPY app/package*.json ./
 RUN npm install
 
@@ -32,10 +36,12 @@ ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 
 CMD ["npm", "start"]
 
+
+# Screenshot Service
 FROM python:3.10.19-slim AS screenshot-service
 
 WORKDIR /app
 
-COPY ./scripts/screenshot.py /app
+COPY ./services/screenshot.py /app
 
 CMD ["python3", "/app/screenshot.py"]
